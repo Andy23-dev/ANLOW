@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANLOW KINGMODS - A to Z Admin Panel</title>
+<style>
+  :root {
+    --primary: #E3A738;
+    --secondary: #FFD25A;
+    --bg: #140D0B;
+    --card: #1C120F;
+    --text: #FFF4D2;
+    --muted: #CBB9AD;
+    --online: #00E676;
+    --upcoming: #FFB300;
+    --hybrid: #68D0FF;
+    --danger: #FF6B6B;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at top, rgba(227, 167, 56, 0.2), var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 12px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto 56px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 16px 14px;
+    background: var(--card);
+    border: 1.5px solid var(--primary);
+    border-radius: 18px;
+    box-shadow: 0 0 24px rgba(227, 167, 56, 0.2);
+    margin-bottom: 12px;
+  }
+
+  .logo-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--secondary);
+    background: #281914;
+    margin-bottom: 8px;
+  }
+
+  .header h1 {
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--secondary);
+    text-transform: uppercase;
+  }
+
+  .status-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 107, 107, 0.16);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+
+  .status-pill.connected {
+    background: rgba(0, 230, 118, 0.16);
+    color: var(--online);
+    border-color: var(--online);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid rgba(227, 167, 56, 0.45);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--secondary);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .form-group { margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  label {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .label-row label { margin-bottom: 0; }
+
+  .path-presets {
+    display: inline-flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .preset-chip {
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 210, 90, 0.6);
+    background: #241814;
+    color: var(--secondary);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .path-note-box {
+    background: #100b09;
+    border: 1px solid rgba(227, 167, 56, 0.25);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .path-note-box strong { color: var(--secondary); }
+
+  input[type="text"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(227, 167, 56, 0.35);
+    background: #120B09;
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  input:focus, select:focus { border-color: var(--secondary); }
+
+  .upload-slot-box {
+    background: #120B09;
+    border: 1.5px dashed rgba(227, 167, 56, 0.5);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .upload-slot-box.uploaded {
+    border-style: solid;
+    border-color: var(--online);
+    background: rgba(0, 230, 118, 0.08);
+  }
+
+  .slot-thumb {
+    width: 100%;
+    max-height: 76px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    display: none;
+    border: 1px solid rgba(255, 210, 90, 0.45);
+  }
+
+  .slot-thumb.circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+  }
+
+  .upload-slot-btn {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--secondary);
+    background: rgba(255, 210, 90, 0.12);
+    color: var(--secondary);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .upload-slot-status {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .upload-slot-status.ok { color: var(--online); }
+  .upload-slot-status.err { color: var(--danger); }
+
+  .upload-dropzone {
+    display: block;
+    border: 2px dashed var(--primary);
+    background: rgba(227, 167, 56, 0.08);
+    border-radius: 12px;
+    padding: 22px 14px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .banner-preview {
+    width: 100%;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 210, 90, 0.5);
+    margin-top: 8px;
+    display: none;
+  }
+
+  .mode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #120B09;
+    border: 1.5px solid rgba(227, 167, 56, 0.32);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mode-info h3 { font-size: 13px; margin-bottom: 2px; }
+  .mode-info span { font-size: 10px; color: var(--muted); }
+  .mode-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .mode-btn {
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    background: #241814;
+    color: var(--muted);
+  }
+
+  .mode-btn.active-online {
+    background: rgba(0, 230, 118, 0.18);
+    color: var(--online);
+    border-color: var(--online);
+  }
+
+  .mode-btn.active-upcoming {
+    background: rgba(255, 179, 0, 0.18);
+    color: var(--upcoming);
+    border-color: var(--upcoming);
+  }
+
+  .mode-btn.active-hybrid {
+    background: rgba(104, 208, 255, 0.18);
+    color: var(--hybrid);
+    border-color: var(--hybrid);
+  }
+
+  .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .color-item {
+    background: #120B09;
+    border: 1.5px solid rgba(227, 167, 56, 0.32);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .color-item span { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .color-item input[type="color"] { width: 34px; height: 26px; border: none; background: transparent; cursor: pointer; }
+
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: #140704;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .btn-sm { width: auto; padding: 6px 10px; font-size: 10.5px; border-radius: 8px; }
+
+  .btn-danger {
+    background: rgba(255, 107, 107, 0.18);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+
+  .btn-outline {
+    background: #120B09;
+    color: var(--secondary);
+    border: 1.5px solid var(--secondary);
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #120B09;
+    border: 1.5px solid rgba(227, 167, 56, 0.32);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .list-item {
+    background: #120B09;
+    border: 1.5px solid rgba(227, 167, 56, 0.3);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+
+  .list-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .badge-on { background: rgba(0, 230, 118, 0.18); color: var(--online); }
+  .badge-off { background: rgba(255, 107, 107, 0.18); color: var(--danger); }
+  .badge-info { background: rgba(104, 208, 255, 0.18); color: var(--hybrid); }
+
+  .meta { font-size: 10.5px; color: var(--muted); line-height: 1.45; word-break: break-all; }
+  .row-actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+
+  .key-toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .key-toolbar input {
+    flex: 1 1 220px;
+  }
+
+  .key-details-box {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #0b0c10;
+    border: 1px solid rgba(255, 210, 90, 0.35);
+  }
+
+  .key-details-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--secondary);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .device-chip {
+    background: #171820;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    padding: 8px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .device-chip:last-child { margin-bottom: 0; }
+
+  .step-box {
+    background: #120B09;
+    border: 1.5px solid rgba(227, 167, 56, 0.32);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--secondary);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--card);
+    border: 1.5px solid var(--secondary);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+    transition: transform 0.25s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ANLOW premium dashboard layer */
+  body { padding: 14px 14px 104px; background: radial-gradient(ellipse at 15% -10%, rgba(226,169,66,.16), transparent 38%), radial-gradient(ellipse at 100% 30%, rgba(105,64,25,.12), transparent 34%), #090a0e; }
+  .container { max-width: 760px; margin-bottom: 24px; }
+  .premium-header { display:flex; align-items:center; justify-content:space-between; text-align:left; padding:17px; border:1px solid rgba(229,180,91,.3); border-radius:22px; background:linear-gradient(135deg,rgba(35,27,19,.97),rgba(17,17,21,.98)); box-shadow:0 14px 42px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.04); }
+  .header-brand { display:flex; align-items:center; gap:13px; min-width:0; }
+  .logo-preview { width:54px;height:54px;margin:0;border:1px solid #d7a84e;border-radius:16px;box-shadow:0 0 22px rgba(227,167,56,.18); }
+  .header-copy { min-width:0; }.header-kicker,.eyebrow { color:#b89458;font-size:9px;font-weight:800;letter-spacing:2px; }
+  .header h1 { font-size:16px; letter-spacing:1.2px; overflow-wrap:anywhere; }
+  .header-mark { color:#f4d18c;font-size:20px;font-weight:900;letter-spacing:-2px;border:1px solid rgba(227,167,56,.35);border-radius:12px;padding:9px 10px; }.header-mark span { color:#8a6a39; }
+  .status-pill { margin-top:5px;font-size:9px;padding:3px 9px; }
+  .tab-panel { display:none; }.tab-panel.active { display:block;animation:pageIn .28s ease both; }
+  @keyframes pageIn { from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none} }
+  .welcome-panel { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 18px;margin:14px 0;background:linear-gradient(115deg,#302314,#17171b 70%);border:1px solid rgba(227,167,56,.25);border-radius:20px;position:relative;overflow:hidden; }
+  .welcome-panel:after { content:"Z";position:absolute;right:22px;top:-22px;font-size:115px;font-weight:900;color:rgba(255,215,145,.045);pointer-events:none; }
+  .welcome-panel h2 { font-size:21px;letter-spacing:-.5px;margin:7px 0 4px;color:#fff1d5; }.welcome-panel p { color:#aa9c88;font-size:11px; }
+  .live-indicator { white-space:nowrap;font-size:9px;font-weight:800;color:#8ee6ad;background:rgba(30,190,100,.1);border:1px solid rgba(30,190,100,.22);padding:7px 9px;border-radius:30px; }.live-indicator i,.live-dot { display:inline-block;width:6px;height:6px;border-radius:50%;background:#43d889;margin-right:5px;box-shadow:0 0 9px #43d889; }
+  .dashboard-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px; }
+  .stat-card { min-height:122px;padding:14px;border:1px solid rgba(255,255,255,.075);border-radius:17px;background:linear-gradient(145deg,#1b1c21,#121318);position:relative;overflow:hidden; }
+  .stat-card:after { content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-38px;bottom:-48px;background:rgba(224,170,82,.07); }
+  .stat-icon { display:inline-grid;place-items:center;width:27px;height:27px;border-radius:9px;background:rgba(226,174,86,.12);color:#f0c477;font-size:15px;margin-bottom:9px; }
+  .stat-icon.green {color:#6de3a0;background:rgba(61,210,130,.1)}.stat-icon.red{color:#ff8181;background:rgba(255,90,90,.1)}.stat-icon.gold{color:#f1c36e}.stat-icon.blue{color:#83baff;background:rgba(80,150,255,.1)}
+  .stat-label {display:block;color:#8f9099;font-size:8px;font-weight:800;letter-spacing:1px}.stat-card strong {display:block;color:#fff2d9;font-size:27px;line-height:1.2;margin:4px 0}.stat-card small {color:#777985;font-size:9px}
+  .dashboard-columns {display:grid;grid-template-columns:1fr;gap:10px}.card {background:linear-gradient(145deg,#1a1b20,#121318);border:1px solid rgba(227,167,56,.18);border-radius:17px;padding:15px;box-shadow:0 8px 24px rgba(0,0,0,.12); }
+  .card-title {color:#e9c47f;font-size:11px;letter-spacing:1px}.subtle-tag {font-size:8px;color:#8f9099;letter-spacing:1px}.status-line {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.055);font-size:10px;color:#a7a7af}.status-line:last-child{border:0}.status-line strong{color:#e9d7b5;font-size:10px;text-transform:uppercase}.state-good{color:#65d99a!important}.state-bad{color:#ff8888!important}
+  .activity-item {display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.055)}.activity-item:last-child{border:0}.activity-item i{width:7px;height:7px;border-radius:50%;background:#d5a64e;box-shadow:0 0 8px #d5a64e}.activity-item div{min-width:0;flex:1}.activity-item strong{display:block;font-size:10px;color:#e9dfcd}.activity-item small{display:block;color:#82838d;font-size:9px;overflow-wrap:anywhere;margin-top:3px}.activity-item time{font-size:8px;color:#777985}
+  .quick-actions {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}.quick-action{border:1px solid rgba(227,167,56,.2);background:#191a20;border-radius:13px;padding:12px 5px;color:#d8c39e;cursor:pointer}.quick-action b{display:block;font-size:19px;color:#e6b95f;margin-bottom:4px}.quick-action span{font-size:9px;font-weight:700}
+  .bottom-nav {position:fixed;z-index:900;bottom:12px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 26px));display:grid;grid-template-columns:repeat(4,1fr);padding:7px;background:rgba(19,20,25,.94);backdrop-filter:blur(18px);border:1px solid rgba(227,167,56,.22);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .nav-item{border:0;background:transparent;color:#777984;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:12px}.nav-item span{font-size:19px;line-height:20px}.nav-item small{font-size:9px;font-weight:700}.nav-item.active{color:#f2c875;background:rgba(227,167,56,.1)}
+  .more-backdrop {position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:950;opacity:0;visibility:hidden;transition:.25s}.more-backdrop.show{opacity:1;visibility:visible}
+  .more-sheet {position:fixed;z-index:960;left:0;right:0;bottom:0;max-width:760px;margin:auto;padding:10px 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(160deg,#242128,#111217 55%);border:1px solid rgba(227,167,56,.22);border-bottom:0;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -18px 60px rgba(0,0,0,.45)}.more-sheet.show{transform:translateY(0)}
+  .sheet-handle{width:38px;height:4px;border-radius:9px;background:#625744;margin:2px auto 18px}.sheet-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheet-heading h3{color:#fff0d2;font-size:20px;margin-top:4px}.sheet-close{border:1px solid #4a4031;background:#25232a;color:#e9c47f;border-radius:10px;width:34px;height:34px;font-size:22px}
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.more-grid button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:#1b1c22;color:#e9dfcd}.more-grid b{font-size:20px;color:#e5b65e}.more-grid span{font-size:11px;font-weight:800}.more-grid small{font-size:9px;color:#85858e}.sheet-brand{margin-top:18px;text-align:center;color:#caa45e;font-size:9px;font-weight:900;letter-spacing:1.5px}.sheet-brand span{color:#777985;font-weight:600}
+  .boot-screen{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at 50% 40%,#332515 0,#111116 42%,#08090d 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f5d99f;transition:opacity .55s ease,visibility .55s ease}.boot-screen.done{opacity:0;visibility:hidden;pointer-events:none}.boot-orbit{width:94px;height:94px;border:1px solid rgba(227,167,56,.32);border-radius:28px;display:grid;place-items:center;position:relative;animation:bootFloat 2s ease-in-out infinite}.boot-orbit:before{content:"";position:absolute;inset:-7px;border:1px dashed rgba(227,167,56,.38);border-radius:33px;animation:orbitSpin 8s linear infinite}.boot-logo{width:68px;height:68px;border-radius:21px;display:grid;place-items:center;background:linear-gradient(145deg,#e9bd69,#8e5c20);color:#17110a;font-size:35px;font-weight:1000;box-shadow:0 0 36px rgba(227,167,56,.3)}.boot-brand{margin-top:27px;font-size:20px;font-weight:900;letter-spacing:3px}.boot-brand span{color:#d7a64f}.boot-caption{font-size:9px;color:#95866d;letter-spacing:3px;margin-top:7px}.boot-progress{width:150px;height:3px;background:#302a21;border-radius:9px;overflow:hidden;margin-top:28px}.boot-progress i{display:block;width:35%;height:100%;background:#e6b65e;box-shadow:0 0 12px #e6b65e;animation:loadingBar 1.5s ease-in-out infinite}.boot-foot{font-size:8px;color:#6f6c68;letter-spacing:1.5px;margin-top:12px}
+  @keyframes loadingBar{0%{transform:translateX(-110%)}100%{transform:translateX(400%)}}@keyframes orbitSpin{to{transform:rotate(360deg)}}@keyframes bootFloat{50%{transform:translateY(-6px)}}
+  @media(min-width:650px){.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-columns{grid-template-columns:1fr 1fr}.welcome-panel{padding:25px}.stat-card{min-height:132px}}
+  @media(max-width:380px){.welcome-panel h2{font-size:18px}.live-indicator{font-size:8px;padding:6px}.stat-card{padding:11px}.stat-card strong{font-size:24px}}
+
+  body.auth-pending .container, body.auth-pending .bottom-nav, body.auth-pending .more-backdrop, body.auth-pending .more-sheet { visibility:hidden !important; }
+  body.auth-required .container, body.auth-required .bottom-nav, body.auth-required .more-backdrop, body.auth-required .more-sheet { display:none !important; }
+  .auth-screen{position:fixed;inset:0;z-index:1800;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 50% 15%,rgba(220,169,78,.19),transparent 38%),#0b0c10}
+  body.auth-required .auth-screen{display:flex}
+  .auth-card{width:min(420px,100%);padding:27px 22px;border:1px solid rgba(227,167,56,.28);border-radius:25px;background:linear-gradient(150deg,#222027,#111217 65%);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  .auth-emblem{width:65px;height:65px;margin:0 auto 17px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#f0ce83,#96601f);color:#17110a;font-size:31px;font-weight:1000;box-shadow:0 0 35px rgba(227,167,56,.22)}
+  .auth-card h2{text-align:center;color:#f5d99f;font-size:21px;letter-spacing:1px}.auth-sub{text-align:center;color:#8e8990;font-size:10px;margin:7px 0 23px;letter-spacing:1.3px}
+  .auth-field{margin:13px 0}.auth-field label{display:block;color:#c7b38d;font-size:10px;font-weight:800;margin-bottom:7px;letter-spacing:.8px}.auth-field input{width:100%;padding:14px 13px;border-radius:12px;border:1px solid rgba(227,167,56,.22);outline:none;background:#101116;color:#fff1d5;font-size:14px}.auth-field input:focus{border-color:#d8ad5e;box-shadow:0 0 0 3px rgba(227,167,56,.09)}
+  .auth-submit{width:100%;margin-top:8px;padding:14px;border:0;border-radius:13px;background:linear-gradient(100deg,#b77a2d,#f0ce83);color:#17110a;font-size:12px;font-weight:1000;letter-spacing:1px;cursor:pointer}.auth-submit:disabled{opacity:.55;cursor:wait}
+  .auth-error{min-height:17px;margin-top:12px;text-align:center;color:#ff8989;font-size:10px}.auth-foot{text-align:center;color:#686873;font-size:9px;margin-top:16px}
+  .header{position:relative}.auth-logout{position:absolute;right:12px;top:12px;border:1px solid rgba(227,167,56,.25);border-radius:9px;background:#211d18;color:#eac477;padding:7px 9px;font-size:9px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bootScreen" class="boot-screen">
+  <div class="boot-orbit"><div class="boot-logo" id="bootLogo">Z</div></div>
+  <div class="boot-brand">ANLOW <span>KINGMODS</span></div>
+  <div class="boot-caption">ADMIN CONTROL CENTER</div>
+  <div class="boot-progress"><i></i></div>
+  <div class="boot-foot">INITIALIZING SECURE DASHBOARD</div>
+</div>
+
+<div class="auth-screen" id="authScreen">
+  <form class="auth-card" id="adminLoginForm">
+    <div class="auth-emblem">Z</div>
+    <h2>ADMIN SIGN IN</h2>
+    <div class="auth-sub">ANLOW KINGMODS • SECURE ACCESS</div>
+    <div class="auth-field"><label for="adminEmail">EMAIL ADDRESS</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com" required></div>
+    <div class="auth-field"><label for="adminPassword">PASSWORD</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+    <button class="auth-submit" id="authSubmit" type="submit">SIGN IN TO DASHBOARD</button>
+    <div class="auth-error" id="authError" role="alert"></div>
+    <div class="auth-foot">Only administrator-created accounts can access this panel.</div>
+  </form>
+</div>
+
+<div class="container">
+  <div class="header premium-header">
+    <div class="header-brand">
+      <img id="previewLogo" class="logo-preview" src="" alt="Logo">
+      <div class="header-copy"><div class="header-kicker">ADMIN CONSOLE</div><h1 id="previewName">ANLOW KINGMODS</h1><div id="connStatus" class="status-pill">● DISCONNECTED</div></div>
+    </div>
+    <div class="header-mark">Z<span>/</span>K</div><button class="auth-logout" type="button" onclick="adminSignOut()">SIGN OUT</button>
+  </div>
+
+  <!-- PREMIUM HOME DASHBOARD -->
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="welcome-panel">
+      <div>
+        <div class="eyebrow">CONTROL CENTER / OVERVIEW</div>
+        <h2>Welcome back, Admin</h2>
+        <p>Your ANLOW KINGMODS system at a glance.</p>
+      </div>
+      <div class="live-indicator"><i></i> LIVE SYNC</div>
+    </div>
+    <div class="dashboard-grid">
+      <article class="stat-card stat-main"><span class="stat-icon">✦</span><span class="stat-label">TOTAL LICENSE KEYS</span><strong id="dashTotalKeys">—</strong><small>All generated keys</small></article>
+      <article class="stat-card"><span class="stat-icon green">✓</span><span class="stat-label">ACTIVE KEYS</span><strong id="dashActiveKeys">—</strong><small>Currently enabled</small></article>
+      <article class="stat-card"><span class="stat-icon red">⌁</span><span class="stat-label">EXPIRED KEYS</span><strong id="dashExpiredKeys">—</strong><small>Validity ended</small></article>
+      <article class="stat-card"><span class="stat-icon gold">◈</span><span class="stat-label">FLOATING SWITCHES</span><strong id="dashFloating">—</strong><small>Across all modes</small></article>
+      <article class="stat-card"><span class="stat-icon blue">▣</span><span class="stat-label">REGISTERED DEVICES</span><strong id="dashDevices">—</strong><small>Known login devices</small></article>
+      <article class="stat-card"><span class="stat-icon red">⊘</span><span class="stat-label">BLOCKED DEVICES</span><strong id="dashBlocked">—</strong><small>Blocked device / IP</small></article>
+    </div>
+    <div class="dashboard-columns">
+      <div class="card">
+        <div class="card-title">SYSTEM STATUS <span class="live-dot">● REALTIME</span></div>
+        <div class="status-line"><span>Firebase connection</span><strong id="dashFirebase">Checking…</strong></div>
+        <div class="status-line"><span>SHIZUKU mode</span><strong id="dashShizuku">—</strong></div>
+        <div class="status-line"><span>ROOT mode</span><strong id="dashRoot">—</strong></div>
+        <div class="status-line"><span>Maintenance</span><strong id="dashMaintenance">—</strong></div>
+        <div class="status-line"><span>Force Subscribe</span><strong id="dashForceSub">—</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-title">RECENT ACTIVITY <span class="subtle-tag">LATEST</span></div>
+        <div id="dashRecentActivity" class="activity-list"><div class="meta">Waiting for Firebase data…</div></div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <button class="quick-action" onclick="switchTab('keys')"><b>＋</b><span>Generate Key</span></button>
+      <button class="quick-action" onclick="switchTab('float')"><b>⌘</b><span>Manage Floating</span></button>
+      <button class="quick-action" onclick="switchTab('logs')"><b>◷</b><span>View Logs</span></button>
+    </div>
+  </section>
+
+  <!-- TAB 1: TEAM / BRANDING / THEME / MAINTENANCE -->
+  <div id="tab-team" class="tab-panel">
+    <div class="card">
+      <div class="card-title">⚡ Team Branding (Direct Firebase DB)</div>
+      <div class="form-group">
+        <label>App Name (app_config/app_name)</label>
+        <input type="text" id="appName" placeholder="ANLOW KINGMODS">
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Logo Image (App/Login)</label>
+          <input type="hidden" id="logoUrl">
+          <div class="upload-slot-box" id="logoBox">
+            <img id="logoThumb" class="slot-thumb" alt="Logo Preview">
+            <button type="button" class="upload-slot-btn" onclick="triggerImageUpload('LOGO')">🖼️ Logo</button>
+            <div class="upload-slot-status" id="logoStatus">কোনো লোগো নেই</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Floating Logo Image</label>
+          <input type="hidden" id="floatLogoUrl">
+          <div class="upload-slot-box" id="floatLogoBox">
+            <img id="floatLogoThumb" class="slot-thumb circle" alt="Floating Logo Preview">
+            <button type="button" class="upload-slot-btn" onclick="triggerImageUpload('FLOAT_LOGO')">⭕ Floating Logo</button>
+            <div class="upload-slot-status" id="floatLogoStatus">কোনো ফ্লোটিং লোগো নেই</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Banner Image (Login)</label>
+          <input type="hidden" id="bannerUrl">
+          <div class="upload-slot-box" id="bannerBox">
+            <img id="bannerThumb" class="slot-thumb" alt="Banner Preview">
+            <button type="button" class="upload-slot-btn" onclick="triggerImageUpload('BANNER')">🖼️ Banner</button>
+            <div class="upload-slot-status" id="bannerStatus">কোনো ব্যানার নেই</div>
+          </div>
+        </div>
+      </div>
+
+      <img id="previewBanner" class="banner-preview" alt="Banner Preview">
+      <br>
+      <button class="btn" onclick="saveBranding()">Save Branding & Sync Floating Logo</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🛡️ Mode Status (Online / Upcoming / Online Upcoming)</div>
+      <div class="mode-row">
+        <div class="mode-info">
+          <h3>SHIZUKU (Non-Root)</h3>
+          <span>mode_selection/SHIZUKU/status</span>
+        </div>
+        <div class="mode-btns">
+          <button id="shizukuOnlineBtn" class="mode-btn" onclick="setMode('SHIZUKU', 'ONLINE')">ONLINE</button>
+          <button id="shizukuUpcomingBtn" class="mode-btn" onclick="setMode('SHIZUKU', 'UPCOMING')">UPCOMING</button>
+          <button id="shizukuHybridBtn" class="mode-btn" onclick="setMode('SHIZUKU', 'ONLINE UPCOMING')">ONLINE UPCOMING</button>
+        </div>
+      </div>
+      <div class="mode-row">
+        <div class="mode-info">
+          <h3>ROOT Mode</h3>
+          <span>mode_selection/ROOT/status</span>
+        </div>
+        <div class="mode-btns">
+          <button id="rootOnlineBtn" class="mode-btn" onclick="setMode('ROOT', 'ONLINE')">ONLINE</button>
+          <button id="rootUpcomingBtn" class="mode-btn" onclick="setMode('ROOT', 'UPCOMING')">UPCOMING</button>
+          <button id="rootHybridBtn" class="mode-btn" onclick="setMode('ROOT', 'ONLINE UPCOMING')">ONLINE UPCOMING</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Theme Colors (theme_config)</div>
+      <div class="color-grid">
+        <div class="color-item"><span>Primary</span><input type="color" id="primaryColor" value="#E3A738"></div>
+        <div class="color-item"><span>Secondary</span><input type="color" id="secondaryColor" value="#FFD25A"></div>
+        <div class="color-item"><span>Background</span><input type="color" id="bgColor" value="#140D0B"></div>
+        <div class="color-item"><span>Card Fill</span><input type="color" id="cardColor" value="#18100E"></div>
+      </div>
+      <br>
+      <button class="btn" onclick="saveTheme()">Save Theme Colors</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🚧 Maintenance & Expiry Card</div>
+      <div class="switch-row">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;">Show Expiry Card on Login</div>
+          <div style="font-size:10px;color:var(--muted);">show_expiry_card</div>
+        </div>
+        <input type="checkbox" id="showExpiryCard" checked onchange="saveExpiryFlag()">
+      </div>
+      <div class="switch-row">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;">Maintenance Mode</div>
+          <div style="font-size:10px;color:var(--muted);">maintenance/enabled</div>
+        </div>
+        <input type="checkbox" id="maintEnabled">
+      </div>
+      <div class="form-group"><label>Notice Title</label><input type="text" id="maintTitle"></div>
+      <div class="form-group"><label>Notice Message</label><input type="text" id="maintMessage"></div>
+      <div class="form-group"><label>Update URL</label><input type="url" id="maintUrl"></div>
+      <button class="btn" onclick="saveMaintenance()">Save Maintenance</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: KEYS -->
+  <div id="tab-keys" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🔑 Generate License Key (keys/{key})</div>
+      <div class="grid-2">
+        <div class="form-group"><label>Prefix</label><input type="text" id="keyPrefix" value="ANLOW-"></div>
+        <div class="form-group"><label>Custom Key</label><input type="text" id="customKey" placeholder="Auto generate if empty"></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>Days</label><input type="number" id="keyDays" value="7" min="0"></div>
+        <div class="form-group"><label>Hours</label><input type="number" id="keyHours" value="0" min="0"></div>
+        <div class="form-group"><label>Minutes</label><input type="number" id="keyMinutes" value="0" min="0"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Max Users (0 = ∞)</label><input type="number" id="keyMaxUsers" value="1" min="0"></div>
+        <div class="form-group"><label>Max Login / Device (0 = ∞)</label><input type="number" id="keyMaxLoginPerDevice" value="0" min="0"></div>
+      </div>
+      <div class="form-group"><label>Allowed Devices</label><input type="text" id="keyAllowedDevices" value="ALL"></div>
+      <div class="switch-row">
+        <div><div style="font-size:12.5px;font-weight:700;">Unlimited Time Key</div></div>
+        <input type="checkbox" id="keyUnlimitedTime">
+      </div>
+      <div class="grid-2">
+        <button class="btn" onclick="createKey()">Generate & Save</button>
+        <button class="btn btn-outline" onclick="fillRandomKey()">Random Key</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📋 Saved Keys</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="keyShownBadge" class="badge badge-info">Shown: 0</span>
+          <span id="keyCountBadge" class="badge badge-on">Total: 0</span>
+        </div>
+      </div>
+      <div class="key-toolbar">
+        <input type="search" id="keySearchInput" placeholder="Search key, device name, or device ID..." oninput="renderKeys()">
+        <button type="button" class="btn btn-sm btn-outline" onclick="clearKeySearch()">Clear</button>
+      </div>
+      <div id="keysList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: FLOATING PANEL & DYNAMIC SWITCHES -->
+  <div id="tab-float" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🪟 Floating Panel Config (floating_config)</div>
+      <div class="form-group">
+        <label>Floating Logo Image (Minimized Circle Icon • Direct Firebase)</label>
+        <div class="upload-slot-box" id="floatLogoBoxPanel">
+          <img id="floatLogoThumbPanel" class="slot-thumb circle" alt="Floating Logo Preview">
+          <button type="button" class="upload-slot-btn" onclick="triggerImageUpload('FLOAT_LOGO')">⭕ ফটো থেকে Floating Logo আপলোড</button>
+          <div class="upload-slot-status" id="floatLogoStatusPanel">কোনো ফ্লোটিং লোগো সেট করা হয়নি</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Panel Title</label><input type="text" id="floatTitle" value="ANLOW"></div>
+        <div class="form-group"><label>Expiry Text</label><input type="text" id="floatExpiry" value="ACTIVE"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Telegram Button Name</label><input type="text" id="floatTgName" value="JOIN TELEGRAM"></div>
+        <div class="form-group"><label>Telegram URL</label><input type="url" id="floatTgUrl" value="https://t.me"></div>
+      </div>
+      <div class="form-group"><label>About Note</label><input type="text" id="floatAboutNote" value="Anlow KingMods Engine"></div>
+      <button class="btn" onclick="saveFloatingConfig()">Save Floating Config</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ Add / Edit Floating Switch</div>
+      <div class="path-note-box">
+        <strong>Path Note:</strong> <code>PASTE_FILE</code>-এর জন্য সাধারণত <code>.../gameassetbundles/avatar/</code> ফোল্ডার পাথ ব্যবহার হয় এবং <code>HEX_REPLACE</code>-এর জন্য <code>.../files/</code> + <code>split_asset_pack_install_time.apk.pdcache</code>। নিচের Preset বাটনে ক্লিক করলে অটো বসে যাবে।
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Mode</label>
+          <select id="swMode" onchange="renderFloatingSwitches()">
+            <option value="SHIZUKU">SHIZUKU</option>
+            <option value="ROOT">ROOT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="swCategory" value="AIMBOT" placeholder="AIMBOT / LOCATION">
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="swType" onchange="toggleSwitchFields()">
+            <option value="PASTE_FILE">PASTE_FILE</option>
+            <option value="HEX_REPLACE">HEX_REPLACE</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group"><label>Switch ID (unique)</label><input type="text" id="swId" placeholder="aim_head_1"></div>
+        <div class="form-group"><label>Switch Name</label><input type="text" id="swName" placeholder="Aimbot Head"></div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label id="swTargetPathLabel" for="swTargetPath">Target Path (Paste File • avatar/)</label>
+          <div class="path-presets">
+            <button type="button" class="preset-chip" onclick="applyGamePathPreset('ff_max')">ML GLOBAL</button>
+            <button type="button" class="preset-chip" onclick="applyGamePathPreset('ff_normal')">ML US</button>
+            <button type="button" class="preset-chip" onclick="applyGamePathPreset('ff_india')">ML Vietnam</button>
+          </div>
+        </div>
+        <input type="text" id="swTargetPath" placeholder="/storage/emulated/0/Android/data/com.mobile.legends.mi/files/">
+      </div>
+
+      <div class="form-group">
+        <label for="swFileName">Target File Name</label>
+        <input type="text" id="swFileName" placeholder="Auto filled on upload or preset">
+      </div>
+
+      <div id="pasteFields">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>ON Mod File (Hidden Raw Link)</label>
+            <input type="hidden" id="swRawUrl">
+            <div class="upload-slot-box" id="swRawBox">
+              <button type="button" class="upload-slot-btn" onclick="triggerHiddenSwitchUpload('ON')">📤 Upload ON File</button>
+              <div class="upload-slot-status" id="swRawStatus">কোনো ফাইল আপলোড করা হয়নি</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>OFF Safe File (Optional, Hidden)</label>
+            <input type="hidden" id="swSafeUrl">
+            <div class="upload-slot-box" id="swSafeBox">
+              <button type="button" class="upload-slot-btn" onclick="triggerHiddenSwitchUpload('OFF')">📤 Upload OFF File</button>
+              <div class="upload-slot-status" id="swSafeStatus">অপশনাল</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hexFields" style="display:none;">
+        <div class="grid-2">
+          <div class="form-group"><label>ON Search (hex:... or text)</label><input type="text" id="swSearch" placeholder="hex:7F454C46"></div>
+          <div class="form-group"><label>ON Replace</label><input type="text" id="swReplace" placeholder="hex:90909090"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>OFF Search (optional)</label><input type="text" id="swOffSearch"></div>
+          <div class="form-group"><label>OFF Replace (optional)</label><input type="text" id="swOffReplace"></div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="saveFloatingSwitch()">Save Floating Switch</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎛️ Switches in Selected Mode</div>
+      <div id="floatingSwitchesList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: UPLOAD FILE -->
+  <div id="tab-upload" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🖼️ Photo Upload → Direct Firebase</div>
+      <div class="upload-dropzone" onclick="triggerImageUpload('FLOAT_LOGO')">
+        <div style="font-size:13px;font-weight:800;color:var(--secondary);">ট্যাপ করে ফটো থেকে Floating Logo সেট করুন</div>
+        <div class="meta" style="margin-top:4px;">floating_config/logo_url + app_config/logo_url-এ সেভ হবে</div>
+      </div>
+      <div class="grid-3">
+        <button type="button" class="btn btn-outline" onclick="triggerImageUpload('LOGO')">Logo ফটো</button>
+        <button type="button" class="btn btn-outline" onclick="triggerImageUpload('FLOAT_LOGO')">Floating ফটো</button>
+        <button type="button" class="btn btn-outline" onclick="triggerImageUpload('BANNER')">Banner ফটো</button>
+      </div>
+      <div id="manualUploadResults" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🗂️ Current Firebase Branding Preview</div>
+      <div id="rawHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: FORCE SUBSCRIBE -->
+  <div id="tab-sub" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📢 Force Subscribe Steps 1–5</div>
+      <div class="switch-row">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;">Enable Force Subscribe</div>
+          <div style="font-size:10px;color:var(--muted);">force_subscribe/enabled</div>
+        </div>
+        <input type="checkbox" id="forceSubEnabled" onchange="toggleForceSubGlobal()">
+      </div>
+      <div id="stepsContainer"></div>
+      <button class="btn" onclick="saveForceSteps()">Save Step 1–5</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ Dynamic Force Sub Items</div>
+      <div class="grid-2">
+        <div class="form-group"><label>Name</label><input type="text" id="subItemName" placeholder="Telegram"></div>
+        <div class="form-group"><label>URL</label><input type="url" id="subItemUrl" placeholder="https://t.me/..."></div>
+      </div>
+      <button class="btn btn-outline" onclick="addForceItem()">Add Item</button>
+      <br><br>
+      <div id="subItemsList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: LOGS & BLOCKED DEVICES -->
+  <div id="tab-logs" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🚫 Manual Block Device / IP</div>
+      <div class="grid-2">
+        <div class="form-group"><label>Device ID or IP Key</label><input type="text" id="blockKeyInput" placeholder="dev_xxxx or ip_1_2_3_4"></div>
+        <div class="form-group"><label>Reason</label><input type="text" id="blockReasonInput" value="Manual Admin Block"></div>
+      </div>
+      <button class="btn btn-danger" onclick="manualBlockDevice()">Block Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⛔ Blocked Devices & IPs <span id="blockedCountBadge" class="badge badge-off">0</span></div>
+      <div id="blockedList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Key Login Counts <span id="logCountBadge" class="badge badge-on">0</span></div>
+      <div id="keyCountsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📱 Logged-In Devices</div>
+      <div id="devicesList"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-item active" data-page="dashboard" onclick="switchTab('dashboard', this)"><span>⌂</span><small>Home</small></button>
+  <button class="nav-item" data-page="keys" onclick="switchTab('keys', this)"><span>⌑</span><small>Keys</small></button>
+  <button class="nav-item" data-page="float" onclick="switchTab('float', this)"><span>◈</span><small>Floating</small></button>
+  <button class="nav-item" onclick="openMore()"><span>•••</span><small>More</small></button>
+</nav>
+<div id="moreBackdrop" class="more-backdrop" onclick="closeMore()"></div>
+<section id="moreSheet" class="more-sheet" aria-label="More pages">
+  <div class="sheet-handle"></div>
+  <div class="sheet-heading"><div><div class="eyebrow">WORKSPACE</div><h3>More controls</h3></div><button class="sheet-close" onclick="closeMore()">×</button></div>
+  <div class="more-grid">
+    <button onclick="switchTab('team')"><b>✧</b><span>Branding & Team</span><small>App identity, theme, mode</small></button>
+    <button onclick="switchTab('upload')"><b>⇧</b><span>Photo Upload</span><small>Direct Firebase preview</small></button>
+    <button onclick="switchTab('sub')"><b>◎</b><span>Force Subscribe</span><small>Steps and channel links</small></button>
+    <button onclick="switchTab('logs')"><b>◷</b><span>Logs & Security</span><small>Devices, blocks, login logs</small></button>
+  </div>
+  <div class="sheet-brand">ANLOW KINGMODS <span>• ADMIN TOOLS</span></div>
+</section>
+
+<!-- Hidden Pickers -->
+<input type="file" id="hiddenSwitchFilePicker" style="display:none;">
+<input type="file" id="hiddenFreeImagePicker" accept="image/*" style="display:none;">
+
+<div id="toast" class="toast">Saved!</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+  document.body.classList.add("auth-pending");
+  let authResolved = false;
+  function finishBoot() {
+    if (!authResolved) return;
+    setTimeout(() => document.getElementById("bootScreen").classList.add("done"), 850);
+  }
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBuH57dohCmx1_y5qh2pDW4JTIp9x3LluY",
+  authDomain: "game-modder.firebaseapp.com",
+  databaseURL: "https://game-modder-default-rtdb.firebaseio.com",
+  projectId: "game-modder",
+  storageBucket: "game-modder.firebasestorage.app",
+  messagingSenderId: "1015798661557",
+  appId: "1:1015798661557:web:b947f8bac36882ffe519fc",
+  measurementId: "G-Q2PJB42DGJ"
+};
+
+  const GAME_PATH_PRESETS = {
+    PASTE_FILE: {
+      ml_global: "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/",
+      ml_us: "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/",
+      ml_vietnam: "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/"
+    },
+    HEX_REPLACE: {
+      ml_global: "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/",
+      ml_us: "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/",
+      ml_vietnam: "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/"
+    }
+  };
+
+  const HEX_DEFAULT_FILE = "split_asset_pack_install_time.apk.pdcache";
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const rootRef = db.ref("Anlow_KingMods");
+
+  const authPersistence = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((err) => {
+    console.warn("Auth persistence:", err);
+    throw err;
+  });
+
+  document.getElementById("adminLoginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+    const btn = document.getElementById("authSubmit");
+    const error = document.getElementById("authError");
+    error.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "VERIFYING ACCOUNT…";
+    try {
+      await authPersistence;
+      await auth.signInWithEmailAndPassword(email, password);
+    } catch (err) {
+      const messages = {
+        "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
+        "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+        "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
+        "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+        "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+        "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+      };
+      error.textContent = messages[err.code] || ("লগইন ব্যর্থ: " + (err.message || "Unknown error"));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "SIGN IN TO DASHBOARD";
+    }
+  });
+
+  async function adminSignOut() {
+    const ok = confirm("আপনি কি অ্যাডমিন প্যানেল থেকে সাইন আউট করতে চান?");
+    if (!ok) return;
+    try { await auth.signOut(); }
+    catch (err) { showToast("Sign out failed: " + err.message); }
+  }
+  window.adminSignOut = adminSignOut;
+
+  auth.onAuthStateChanged((user) => {
+    authResolved = true;
+    if (user) {
+      document.body.classList.remove("auth-pending", "auth-required");
+      document.getElementById("authScreen").style.display = "none";
+      finishBoot();
+    } else {
+      document.body.classList.remove("auth-pending");
+      document.body.classList.add("auth-required");
+      document.getElementById("authScreen").style.display = "flex";
+      finishBoot();
+    }
+  });
+
+  let latestSwitchesData = {};
+  let latestKeysData = {};
+  let latestDevicesData = {};
+  const expandedKeys = new Set();
+  let activeSwitchUploadTarget = "ON";
+  let activeImageTarget = "LOGO";
+
+  const stepsContainer = document.getElementById("stepsContainer");
+  for (let i = 1; i <= 5; i++) {
+    stepsContainer.innerHTML += `
+      <div class="step-box">
+        <div class="step-head">
+          <span>Step ${i}</span>
+          <label style="margin:0;display:flex;align-items:center;gap:5px;color:#fff;">
+            <input type="checkbox" id="stepEn_${i}"> Enabled
+          </label>
+        </div>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:6px;"><label>Title</label><input type="text" id="stepTitle_${i}"></div>
+          <div class="form-group" style="margin-bottom:6px;"><label>URL</label><input type="url" id="stepUrl_${i}"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;"><label>Description</label><input type="text" id="stepDesc_${i}"></div>
+      </div>
+    `;
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    const target = document.getElementById("tab-" + name);
+    if (target) target.classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+    closeMore();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openMore() {
+    document.getElementById("moreBackdrop").classList.add("show");
+    document.getElementById("moreSheet").classList.add("show");
+  }
+  function closeMore() {
+    document.getElementById("moreBackdrop").classList.remove("show");
+    document.getElementById("moreSheet").classList.remove("show");
+  }
+
+  function normalizeModeStatus(raw) {
+    const up = String(raw || "ONLINE").trim().toUpperCase();
+    if (up.includes("ONLINE") && up.includes("UPCOMING")) return "ONLINE UPCOMING";
+    if (up.includes("UPCOMING") || up.includes("SOON") || up.includes("MAINTENANCE")) return "UPCOMING";
+    return "ONLINE";
+  }
+
+  function updateDashboard(data) {
+    const keys = data.keys || {};
+    const entries = Object.entries(keys);
+    const now = Date.now();
+    let active = 0, expired = 0;
+    entries.forEach(([key, v]) => {
+      const enabled = String(v.active ?? "true").toLowerCase() !== "false";
+      const unlimited = String(v.unlimited_time || "false").toLowerCase() === "true";
+      const duration = (Number(v.validity_days || 0) * 86400000) + (Number(v.duration_hours || 0) * 3600000) + (Number(v.duration_minutes || 0) * 60000);
+      const isExpired = !unlimited && duration > 0 && Number(v.created_ms || 0) + duration <= now;
+      if (enabled && !isExpired) active++;
+      if (isExpired) expired++;
+    });
+    const switches = data.floating_config && data.floating_config.switches || {};
+    let floating = 0;
+    Object.values(switches).forEach(mode => Object.values(mode || {}).forEach(cat => floating += Object.keys(cat || {}).length));
+    const devices = data.login_devices || {};
+    const blocked = data.blocked_devices || {};
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set("dashTotalKeys", entries.length); set("dashActiveKeys", active); set("dashExpiredKeys", expired);
+    set("dashFloating", floating); set("dashDevices", Object.keys(devices).length); set("dashBlocked", Object.keys(blocked).length);
+    const mode = data.mode_selection || {};
+    set("dashShizuku", normalizeModeStatus(mode.SHIZUKU && mode.SHIZUKU.status));
+    set("dashRoot", normalizeModeStatus(mode.ROOT && mode.ROOT.status));
+    set("dashMaintenance", String(data.maintenance && data.maintenance.enabled || "false").toLowerCase() === "true" ? "ENABLED" : "OFF");
+    set("dashForceSub", String(data.force_subscribe && data.force_subscribe.enabled || "false").toLowerCase() === "true" ? "ENABLED" : "OFF");
+    const activity = [];
+    Object.entries(data.key_login_counts || {}).forEach(([k, v]) => activity.push({time:Number(v.last_login_ms || v.updated_at || 0), title:"Key login", detail:(v.key || k) + " • " + (v.last_device_name || "Device")}));
+    Object.entries(devices).forEach(([k, v]) => activity.push({time:Number(v.last_login_ms || v.updated_at || 0), title:"Registered device", detail:(v.device_name || k) + " • " + (v.last_key || "No key")}));
+    activity.sort((a,b) => b.time-a.time);
+    const box = document.getElementById("dashRecentActivity");
+    box.innerHTML = activity.length ? activity.slice(0,5).map(a => `<div class="activity-item"><i></i><div><strong>${a.title}</strong><small>${a.detail}</small></div><time>${a.time ? new Date(a.time).toLocaleDateString() : "RECENT"}</time></div>`).join("") : `<div class="meta">No recent activity recorded yet.</div>`;
+  }
+
+  function toggleSwitchFields() {
+    const t = document.getElementById("swType").value;
+    document.getElementById("pasteFields").style.display = t === "PASTE_FILE" ? "block" : "none";
+    document.getElementById("hexFields").style.display = t === "HEX_REPLACE" ? "block" : "none";
+
+    const labelEl = document.getElementById("swTargetPathLabel");
+    const pathEl = document.getElementById("swTargetPath");
+    const fileEl = document.getElementById("swFileName");
+
+    if (t === "HEX_REPLACE") {
+      labelEl.textContent = "Target Path (Hex Replace • files/)";
+      pathEl.placeholder = "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/";
+      if (!fileEl.value.trim()) fileEl.value = HEX_DEFAULT_FILE;
+    } else {
+      labelEl.textContent = "Target Path (Paste File • avatar/)";
+      pathEl.placeholder = "/storage/emulated/0/Android/data/com.mobile.legends.mi/files/";
+      if (fileEl.value.trim() === HEX_DEFAULT_FILE) fileEl.value = "";
+    }
+  }
+
+  function applyGamePathPreset(presetKey) {
+    const t = document.getElementById("swType").value === "HEX_REPLACE" ? "HEX_REPLACE" : "PASTE_FILE";
+    const chosenPath = (GAME_PATH_PRESETS[t] && GAME_PATH_PRESETS[t][presetKey]) || "";
+    if (!chosenPath) return;
+
+    document.getElementById("swTargetPath").value = chosenPath;
+
+    if (t === "HEX_REPLACE") {
+      document.getElementById("swFileName").value = HEX_DEFAULT_FILE;
+      showToast("✓ Path + split_asset_pack_install_time.apk.pdcache সেট হয়েছে");
+    } else {
+      showToast("✓ Paste Path সেট হয়েছে");
+    }
+  }
+
+  // ===== DIRECT FIREBASE REALTIME DB IMAGE UPLOAD =====
+  function compressImageToDataUrl(file, maxSide, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function triggerImageUpload(target) {
+    activeImageTarget = target;
+    const picker = document.getElementById("hiddenFreeImagePicker");
+    picker.value = "";
+    picker.click();
+  }
+
+  function applyImagePreview(target, dataOrUrl) {
+    if (!dataOrUrl) return;
+    if (target === "LOGO") {
+      document.getElementById("logoUrl").value = dataOrUrl;
+      const thumb = document.getElementById("logoThumb");
+      thumb.src = dataOrUrl;
+      thumb.style.display = "block";
+      document.getElementById("logoBox").classList.add("uploaded");
+      document.getElementById("logoStatus").className = "upload-slot-status ok";
+      document.getElementById("logoStatus").textContent = "✓ Firebase-এ সেভ হয়েছে";
+      document.getElementById("previewLogo").src = dataOrUrl;
+      document.getElementById("bootLogo").innerHTML = `<img src="${dataOrUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;">`;
+    } else if (target === "FLOAT_LOGO") {
+      document.getElementById("floatLogoUrl").value = dataOrUrl;
+      ["floatLogoThumb", "floatLogoThumbPanel"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.src = dataOrUrl; el.style.display = "block"; }
+      });
+      ["floatLogoBox", "floatLogoBoxPanel"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("uploaded");
+      });
+      ["floatLogoStatus", "floatLogoStatusPanel"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.className = "upload-slot-status ok"; el.textContent = "✓ Floating Logo সেভ হয়েছে"; }
+      });
+    } else {
+      document.getElementById("bannerUrl").value = dataOrUrl;
+      const thumb = document.getElementById("bannerThumb");
+      thumb.src = dataOrUrl;
+      thumb.style.display = "block";
+      document.getElementById("bannerBox").classList.add("uploaded");
+      document.getElementById("bannerStatus").className = "upload-slot-status ok";
+      document.getElementById("bannerStatus").textContent = "✓ Firebase-এ সেভ হয়েছে";
+      const prevBanner = document.getElementById("previewBanner");
+      prevBanner.src = dataOrUrl;
+      prevBanner.style.display = "block";
+    }
+  }
+
+  document.getElementById("hiddenFreeImagePicker").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (file.type && !file.type.startsWith("image/")) {
+      showToast("✕ শুধু ফটো সিলেক্ট করুন");
+      return;
+    }
+
+    const target = activeImageTarget;
+    const isBanner = target === "BANNER";
+    const isFloatLogo = target === "FLOAT_LOGO";
+
+    const statusIds = isFloatLogo ? ["floatLogoStatus", "floatLogoStatusPanel"] : [isBanner ? "bannerStatus" : "logoStatus"];
+    statusIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.className = "upload-slot-status"; el.textContent = "Firebase-এ আপলোড হচ্ছে..."; }
+    });
+
+    try {
+      const maxSide = isBanner ? 640 : 256;
+      const quality = isBanner ? 0.72 : 0.78;
+      const encoded = await compressImageToDataUrl(file, maxSide, quality);
+
+      if (isFloatLogo) {
+        await Promise.all([
+          rootRef.child("floating_config").child("logo_url").set(encoded),
+          rootRef.child("theme_config").child("logo_url").set(encoded),
+          rootRef.child("app_config").child("logo_url").set(encoded)
+        ]);
+        applyImagePreview("FLOAT_LOGO", encoded);
+        applyImagePreview("LOGO", encoded);
+      } else if (isBanner) {
+        await rootRef.child("app_config").child("banner_url").set(encoded);
+        applyImagePreview("BANNER", encoded);
+      } else {
+        await Promise.all([
+          rootRef.child("app_config").child("logo_url").set(encoded),
+          rootRef.child("theme_config").child("logo_url").set(encoded),
+          rootRef.child("floating_config").child("logo_url").set(encoded)
+        ]);
+        applyImagePreview("LOGO", encoded);
+        applyImagePreview("FLOAT_LOGO", encoded);
+      }
+
+      renderBrandingPreview(
+        document.getElementById("logoUrl").value,
+        document.getElementById("floatLogoUrl").value,
+        document.getElementById("bannerUrl").value
+      );
+      showToast(`✓ ${isFloatLogo ? "Floating Logo" : isBanner ? "Banner" : "Logo"} আপলোড ও সিঙ্ক হয়েছে`);
+    } catch (err) {
+      statusIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.className = "upload-slot-status err"; el.textContent = `✕ ${err.message || "Upload failed"}`; }
+      });
+      showToast("✕ Firebase upload failed");
+    }
+  });
+
+  function renderBrandingPreview(logo, floatLogo, banner) {
+    const list = document.getElementById("rawHistoryList");
+    if (!list) return;
+    list.innerHTML = `
+      <div class="list-item">
+        <div class="list-top"><strong>app_config / logo_url</strong><span class="badge ${logo ? "badge-on" : "badge-off"}">${logo ? "SET" : "EMPTY"}</span></div>
+        ${logo ? `<img src="${logo}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-top:4px;" alt="Logo">` : `<div class="meta">কোনো লোগো নেই</div>`}
+      </div>
+      <div class="list-item">
+        <div class="list-top"><strong>floating_config / logo_url</strong><span class="badge ${floatLogo ? "badge-on" : "badge-off"}">${floatLogo ? "SET" : "EMPTY"}</span></div>
+        ${floatLogo ? `<img src="${floatLogo}" style="width:64px;height:64px;object-fit:cover;border-radius:50%;margin-top:4px;" alt="Floating Logo">` : `<div class="meta">কোনো ফ্লোটিং লোগো নেই</div>`}
+      </div>
+      <div class="list-item">
+        <div class="list-top"><strong>app_config / banner_url</strong><span class="badge ${banner ? "badge-on" : "badge-off"}">${banner ? "SET" : "EMPTY"}</span></div>
+        ${banner ? `<img src="${banner}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px;margin-top:4px;" alt="Banner">` : `<div class="meta">কোনো ব্যানার নেই</div>`}
+      </div>
+    `;
+  }
+
+  // ===== DIRECT GITHUB RAW UPLOAD (SWITCH ON/OFF) =====
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function makeSafeRawName(originalName) {
+    const cleaned = String(originalName || "file").replace(/[^a-zA-Z0-9._-]/g, "_");
+    return `${Date.now()}_${cleaned}`;
+  }
+
+  async function uploadFileToGitHubRaw(file) {
+    const base64 = await fileToBase64(file);
+    const storedName = makeSafeRawName(file.name);
+    const repoPath = githubRawConfig.folder ? `${githubRawConfig.folder}/${storedName}` : storedName;
+    const apiUrl = `https://api.github.com/repos/${githubRawConfig.owner}/${githubRawConfig.repo}/contents/${repoPath}`;
+
+    const headers = {
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+    if (githubRawConfig.token) {
+      headers["Authorization"] = `Bearer ${githubRawConfig.token}`;
+    }
+
+    const res = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        message: `Upload ${storedName} via ANLOW Admin`,
+        content: base64,
+        branch: githubRawConfig.branch
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "GitHub upload failed");
+    return `https://raw.githubusercontent.com/${githubRawConfig.owner}/${githubRawConfig.repo}/${githubRawConfig.branch}/${repoPath}`;
+  }
+
+  function triggerHiddenSwitchUpload(target) {
+    activeSwitchUploadTarget = target;
+    const picker = document.getElementById("hiddenSwitchFilePicker");
+    picker.value = "";
+    picker.click();
+  }
+
+  document.getElementById("hiddenSwitchFilePicker").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const isON = activeSwitchUploadTarget === "ON";
+    const statusEl = document.getElementById(isON ? "swRawStatus" : "swSafeStatus");
+    const boxEl = document.getElementById(isON ? "swRawBox" : "swSafeBox");
+    const hiddenInput = document.getElementById(isON ? "swRawUrl" : "swSafeUrl");
+
+    boxEl.classList.remove("uploaded");
+    statusEl.className = "upload-slot-status";
+    statusEl.textContent = "আপলোড হচ্ছে...";
+
+    try {
+      const rawUrl = await uploadFileToGitHubRaw(file);
+      hiddenInput.value = rawUrl;
+      const fileNameInput = document.getElementById("swFileName");
+      if (isON || !fileNameInput.value.trim()) fileNameInput.value = file.name;
+      boxEl.classList.add("uploaded");
+      statusEl.className = "upload-slot-status ok";
+      statusEl.textContent = "✓ File Uploaded";
+      showToast(`✓ ${file.name} আপলোড হয়েছে`);
+    } catch (err) {
+      statusEl.className = "upload-slot-status err";
+      statusEl.textContent = `✕ ${err.message}`;
+      showToast("✕ Upload failed");
+    }
+  });
+
+  // ===== FIREBASE REALTIME LISTENERS =====
+  db.ref(".info/connected").on("value", (snap) => {
+    const el = document.getElementById("connStatus");
+    if (snap.val() === true) {
+      el.textContent = "● CONNECTED";
+      el.classList.add("connected");
+      document.getElementById("dashFirebase").textContent = "CONNECTED";
+      document.getElementById("dashFirebase").className = "state-good";
+    } else {
+      el.textContent = "● DISCONNECTED";
+      el.classList.remove("connected");
+      document.getElementById("dashFirebase").textContent = "DISCONNECTED";
+      document.getElementById("dashFirebase").className = "state-bad";
+    }
+  });
+
+  rootRef.on("value", (snap) => {
+    const data = snap.val() || {};
+    updateDashboard(data);
+    const appCfg = data.app_config || {};
+    const modeSel = data.mode_selection || {};
+    const modeCfg = data.mode_config || {};
+    const themeCfg = data.theme_config || {};
+    const maint = data.maintenance || {};
+    const fs = data.force_subscribe || {};
+    const flCfg = data.floating_config || {};
+
+    const name = appCfg.app_name || data.app_name || "ANLOW KINGMODS";
+    const logo = appCfg.logo_url || themeCfg.logo_url || data.logo_url || "";
+    const floatLogo = flCfg.logo_url || themeCfg.logo_url || logo || "";
+    const banner = appCfg.banner_url || "";
+
+    document.getElementById("previewName").textContent = name;
+    if (document.activeElement !== document.getElementById("appName")) document.getElementById("appName").value = name;
+
+    if (logo) applyImagePreview("LOGO", logo);
+    if (floatLogo) applyImagePreview("FLOAT_LOGO", floatLogo);
+    if (banner) applyImagePreview("BANNER", banner);
+    renderBrandingPreview(logo, floatLogo, banner);
+
+    updateModeUI("SHIZUKU", (modeSel.SHIZUKU && modeSel.SHIZUKU.status) || modeCfg.shizuku_status || modeCfg.shizuku || "ONLINE");
+    updateModeUI("ROOT", (modeSel.ROOT && modeSel.ROOT.status) || modeCfg.root_status || modeCfg.root || "UPCOMING");
+
+    if (themeCfg.primary_color) { document.getElementById("primaryColor").value = themeCfg.primary_color; document.documentElement.style.setProperty("--primary", themeCfg.primary_color); }
+    if (themeCfg.secondary_color) { document.getElementById("secondaryColor").value = themeCfg.secondary_color; document.documentElement.style.setProperty("--secondary", themeCfg.secondary_color); }
+    if (themeCfg.bg_color) { document.getElementById("bgColor").value = themeCfg.bg_color; document.documentElement.style.setProperty("--bg", themeCfg.bg_color); }
+    if (themeCfg.card_color) { document.getElementById("cardColor").value = themeCfg.card_color; document.documentElement.style.setProperty("--card", themeCfg.card_color); }
+
+    document.getElementById("showExpiryCard").checked = String(data.show_expiry_card ?? "true").toLowerCase() !== "false";
+    document.getElementById("maintEnabled").checked = String(maint.enabled || "false").toLowerCase() === "true";
+    if (document.activeElement !== document.getElementById("maintTitle")) document.getElementById("maintTitle").value = maint.title || "SYSTEM UPDATE";
+    if (document.activeElement !== document.getElementById("maintMessage")) document.getElementById("maintMessage").value = maint.message || "Please update to the latest version.";
+    if (document.activeElement !== document.getElementById("maintUrl")) document.getElementById("maintUrl").value = maint.url || "https://t.me";
+
+    if (document.activeElement !== document.getElementById("floatTitle")) document.getElementById("floatTitle").value = flCfg.title || "ANLOW";
+    if (document.activeElement !== document.getElementById("floatExpiry")) document.getElementById("floatExpiry").value = flCfg.expiry_text || "ACTIVE";
+    if (document.activeElement !== document.getElementById("floatTgName")) document.getElementById("floatTgName").value = flCfg.telegram_name || "JOIN TELEGRAM";
+    if (document.activeElement !== document.getElementById("floatTgUrl")) document.getElementById("floatTgUrl").value = flCfg.telegram_url || "https://t.me";
+    if (document.activeElement !== document.getElementById("floatAboutNote")) document.getElementById("floatAboutNote").value = flCfg.about_note || "Anlow KingMods Engine";
+
+    latestSwitchesData = flCfg.switches || {};
+    renderFloatingSwitches();
+
+    document.getElementById("forceSubEnabled").checked = String(fs.enabled || "false").toLowerCase() === "true";
+    for (let i = 1; i <= 5; i++) {
+      const st = fs["step" + i] || fs["step_" + i] || {};
+      const enEl = document.getElementById("stepEn_" + i);
+      const tEl = document.getElementById("stepTitle_" + i);
+      const uEl = document.getElementById("stepUrl_" + i);
+      const dEl = document.getElementById("stepDesc_" + i);
+      if (enEl) enEl.checked = String(st.enabled || "false").toLowerCase() === "true";
+      if (tEl && document.activeElement !== tEl) tEl.value = st.title || "";
+      if (uEl && document.activeElement !== uEl) uEl.value = st.url || "";
+      if (dEl && document.activeElement !== dEl) dEl.value = st.description || "";
+    }
+
+    latestKeysData = data.keys || {};
+    latestDevicesData = data.login_devices || {};
+
+    renderSubItems(fs.items || {});
+    renderKeys();
+    renderBlocked(data.blocked_devices || {});
+    renderLogs(data.key_login_counts || {}, latestDevicesData);
+  });
+
+  function saveBranding() {
+    const logo = document.getElementById("logoUrl").value.trim();
+    const floatLogo = document.getElementById("floatLogoUrl").value.trim() || logo;
+    const banner = document.getElementById("bannerUrl").value.trim();
+
+    Promise.all([
+      rootRef.child("app_config").update({
+        app_name: document.getElementById("appName").value.trim() || "ANLOW KINGMODS",
+        logo_url: logo,
+        banner_url: banner
+      }),
+      floatLogo ? rootRef.child("floating_config").child("logo_url").set(floatLogo) : Promise.resolve(),
+      floatLogo ? rootRef.child("theme_config").child("logo_url").set(floatLogo) : Promise.resolve()
+    ]).then(() => showToast("✓ Branding & Floating Logo synced!"));
+  }
+
+  function setMode(mode, status) {
+    const normalized = normalizeModeStatus(status);
+    Promise.all([
+      rootRef.child("mode_selection").child(mode).child("status").set(normalized),
+      rootRef.child("mode_config").child(mode.toLowerCase() + "_status").set(normalized)
+    ]).then(() => showToast("✓ " + mode + " -> " + normalized));
+  }
+
+  function updateModeUI(mode, status) {
+    const norm = normalizeModeStatus(status);
+    const isOnline = norm === "ONLINE";
+    const isUpcoming = norm === "UPCOMING";
+    const isHybrid = norm === "ONLINE UPCOMING";
+    if (mode === "SHIZUKU") {
+      document.getElementById("shizukuOnlineBtn").className = "mode-btn" + (isOnline ? " active-online" : "");
+      document.getElementById("shizukuUpcomingBtn").className = "mode-btn" + (isUpcoming ? " active-upcoming" : "");
+      document.getElementById("shizukuHybridBtn").className = "mode-btn" + (isHybrid ? " active-hybrid" : "");
+    } else {
+      document.getElementById("rootOnlineBtn").className = "mode-btn" + (isOnline ? " active-online" : "");
+      document.getElementById("rootUpcomingBtn").className = "mode-btn" + (isUpcoming ? " active-upcoming" : "");
+      document.getElementById("rootHybridBtn").className = "mode-btn" + (isHybrid ? " active-hybrid" : "");
+    }
+  }
+
+  function saveTheme() {
+    rootRef.child("theme_config").update({
+      primary_color: document.getElementById("primaryColor").value,
+      secondary_color: document.getElementById("secondaryColor").value,
+      bg_color: document.getElementById("bgColor").value,
+      card_color: document.getElementById("cardColor").value
+    }).then(() => showToast("✓ Theme saved!"));
+  }
+
+  function saveExpiryFlag() {
+    rootRef.child("show_expiry_card").set(document.getElementById("showExpiryCard").checked ? "true" : "false")
+      .then(() => showToast("✓ Expiry card updated"));
+  }
+
+  function saveMaintenance() {
+    rootRef.child("maintenance").update({
+      enabled: document.getElementById("maintEnabled").checked ? "true" : "false",
+      title: document.getElementById("maintTitle").value.trim() || "SYSTEM UPDATE",
+      message: document.getElementById("maintMessage").value.trim() || "Please update to the latest version.",
+      url: document.getElementById("maintUrl").value.trim() || "https://t.me"
+    }).then(() => showToast("✓ Maintenance saved!"));
+  }
+
+  function saveFloatingConfig() {
+    const floatLogo = document.getElementById("floatLogoUrl").value.trim();
+    const updates = {
+      title: document.getElementById("floatTitle").value.trim() || "ANLOW",
+      expiry_text: document.getElementById("floatExpiry").value.trim() || "ACTIVE",
+      telegram_name: document.getElementById("floatTgName").value.trim() || "JOIN TELEGRAM",
+      telegram_url: document.getElementById("floatTgUrl").value.trim() || "https://t.me",
+      about_note: document.getElementById("floatAboutNote").value.trim() || "Anlow KingMods Engine"
+    };
+    if (floatLogo) updates.logo_url = floatLogo;
+
+    rootRef.child("floating_config").update(updates).then(() => showToast("✓ Floating config saved!"));
+  }
+
+  function saveFloatingSwitch() {
+    const mode = document.getElementById("swMode").value;
+    const cat = (document.getElementById("swCategory").value.trim() || "AIMBOT").toUpperCase();
+    const rawId = document.getElementById("swId").value.trim() || ("sw_" + Date.now());
+    const id = rawId.replace(/[^a-zA-Z0-9_-]/g, "_");
+    const type = document.getElementById("swType").value;
+
+    const rawUrl = document.getElementById("swRawUrl").value.trim();
+    if (type === "PASTE_FILE" && !rawUrl) {
+      return showToast("✕ আগে ON File আপলোড করুন!");
+    }
+
+    const payload = {
+      name: document.getElementById("swName").value.trim() || id,
+      type: type,
+      target_path: document.getElementById("swTargetPath").value.trim(),
+      file_name: document.getElementById("swFileName").value.trim(),
+      raw_url: rawUrl,
+      safe_raw_url: document.getElementById("swSafeUrl").value.trim(),
+      search_value: document.getElementById("swSearch").value.trim(),
+      replace_value: document.getElementById("swReplace").value.trim(),
+      off_search_value: document.getElementById("swOffSearch").value.trim(),
+      off_replace_value: document.getElementById("swOffReplace").value.trim()
+    };
+
+    rootRef.child("floating_config").child("switches").child(mode).child(cat).child(id).set(payload)
+      .then(() => {
+        showToast("✓ Switch saved: " + id);
+        document.getElementById("swRawUrl").value = "";
+        document.getElementById("swSafeUrl").value = "";
+        document.getElementById("swRawBox").classList.remove("uploaded");
+        document.getElementById("swSafeBox").classList.remove("uploaded");
+        document.getElementById("swRawStatus").className = "upload-slot-status";
+        document.getElementById("swRawStatus").textContent = "কোনো ফাইল আপলোড করা হয়নি";
+        document.getElementById("swSafeStatus").className = "upload-slot-status";
+        document.getElementById("swSafeStatus").textContent = "অপশনাল";
+      });
+  }
+
+  function deleteFloatingSwitch(mode, cat, id) {
+    rootRef.child("floating_config").child("switches").child(mode).child(cat).child(id).remove()
+      .then(() => showToast("✓ Deleted switch: " + id));
+  }
+
+  function renderFloatingSwitches() {
+    const mode = document.getElementById("swMode").value;
+    const container = document.getElementById("floatingSwitchesList");
+    const modeObj = latestSwitchesData[mode] || {};
+    const cats = Object.entries(modeObj);
+    if (!cats.length) {
+      container.innerHTML = `<div class="meta">No switches in ${mode} yet.</div>`;
+      return;
+    }
+    let html = "";
+    cats.forEach(([cat, swObj]) => {
+      Object.entries(swObj || {}).forEach(([id, sc]) => {
+        html += `
+          <div class="list-item">
+            <div class="list-top">
+              <strong>[${cat}] ${sc.name || id}</strong>
+              <span class="badge badge-on">${sc.type || "PASTE_FILE"}</span>
+            </div>
+            <div class="meta">ID: ${id} • File: ${sc.file_name || "-"} • Path: ${sc.target_path || "-"}</div>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-danger" onclick="deleteFloatingSwitch('${mode}','${cat}','${id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      });
+    });
+    container.innerHTML = html || `<div class="meta">No switches in ${mode} yet.</div>`;
+  }
+
+  function fillRandomKey() {
+    const prefix = document.getElementById("keyPrefix").value.trim() || "ANLOW-";
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let rand = "";
+    for (let i = 0; i < 8; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById("customKey").value = prefix + rand;
+  }
+
+  function createKey() {
+    let key = document.getElementById("customKey").value.trim();
+    if (!key) { fillRandomKey(); key = document.getElementById("customKey").value.trim(); }
+    const safeKey = key.replace(/[.#$\[\]/]/g, "_");
+    const payload = {
+      key: safeKey,
+      active: "true",
+      unlimited_time: document.getElementById("keyUnlimitedTime").checked ? "true" : "false",
+      created_ms: Date.now(),
+      validity_days: Number(document.getElementById("keyDays").value || 0),
+      duration_hours: Number(document.getElementById("keyHours").value || 0),
+      duration_minutes: Number(document.getElementById("keyMinutes").value || 0),
+      max_users: Number(document.getElementById("keyMaxUsers").value || 0),
+      max_login_per_device: Number(document.getElementById("keyMaxLoginPerDevice").value || 0),
+      allowed_devices: document.getElementById("keyAllowedDevices").value.trim() || "ALL"
+    };
+    rootRef.child("keys").child(safeKey).set(payload).then(() => {
+      showToast("✓ Key created: " + safeKey);
+      document.getElementById("customKey").value = "";
+    });
+  }
+
+  function toggleKeyActive(key, cur) {
+    const next = String(cur).toLowerCase() === "false" ? "true" : "false";
+    rootRef.child("keys").child(key).child("active").set(next);
+  }
+
+  function toggleKeyDetails(key) {
+    if (expandedKeys.has(key)) expandedKeys.delete(key);
+    else expandedKeys.add(key);
+    renderKeys();
+  }
+
+  function clearKeySearch() {
+    const el = document.getElementById("keySearchInput");
+    if (el) el.value = "";
+    renderKeys();
+  }
+
+  function removeDeviceFromKey(key, devId) {
+    rootRef.child("keys").child(key).child("devices").child(devId).remove()
+      .then(() => showToast("✓ Device removed from " + key));
+  }
+
+  function blockDeviceFromKey(devId, key) {
+    rootRef.child("blocked_devices").child(devId).set({
+      blocked: true,
+      device_id: devId,
+      reason: "Blocked from Key: " + key,
+      blocked_at_ms: Date.now()
+    }).then(() => showToast("✓ Blocked device: " + devId));
+  }
+
+  function resetKeyDevices(key) {
+    rootRef.child("keys").child(key).child("devices").remove().then(() => showToast("✓ Reset devices"));
+  }
+
+  function deleteKey(key) {
+    rootRef.child("keys").child(key).remove().then(() => {
+      expandedKeys.delete(key);
+      showToast("✓ Deleted key");
+    });
+  }
+
+  function formatTimeSafe(ms) {
+    const n = Number(ms || 0);
+    if (!n) return "-";
+    try { return new Date(n).toLocaleString(); } catch (e) { return "-"; }
+  }
+
+  function renderKeys() {
+    const list = document.getElementById("keysList");
+    const searchEl = document.getElementById("keySearchInput");
+    const query = String((searchEl && searchEl.value) || "").trim().toLowerCase();
+
+    const entries = Object.entries(latestKeysData || {});
+    const filtered = entries.filter(([k, v]) => {
+      if (!query) return true;
+      const devObj = (v && v.devices) || {};
+      const devText = Object.entries(devObj).map(([id, info]) => {
+        const infoObj = typeof info === "object" && info !== null ? info : {};
+        const reg = latestDevicesData[id] || {};
+        return `${id} ${infoObj.device_name || ""} ${infoObj.ip || ""} ${reg.device_name || ""} ${reg.ip || ""}`;
+      }).join(" ").toLowerCase();
+      return k.toLowerCase().includes(query) || devText.includes(query);
+    });
+
+    document.getElementById("keyCountBadge").textContent = "Total: " + entries.length;
+    document.getElementById("keyShownBadge").textContent = "Shown: " + filtered.length;
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="meta">${query ? "No matching keys found." : "No keys yet."}</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(([k, v]) => {
+      const active = String(v.active ?? "true").toLowerCase() !== "false";
+      const devicesObj = (v && v.devices) || {};
+      const devEntries = Object.entries(devicesObj);
+      const devCount = devEntries.length;
+      const unlim = String(v.unlimited_time || "false").toLowerCase() === "true";
+      const isOpen = expandedKeys.has(k);
+
+      const detailsHtml = isOpen ? `
+        <div class="key-details-box">
+          <div class="key-details-title">
+            <span>Key Details • ${devCount} Device(s)</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="toggleKeyDetails('${k}')">Hide</button>
+          </div>
+          <div class="meta" style="margin-bottom:8px;">
+            Created: ${formatTimeSafe(v.created_ms)} • Max Users: ${v.max_users || "∞"} • Max/Device: ${v.max_login_per_device || "∞"} • Allowed: ${v.allowed_devices || "ALL"}
+          </div>
+          ${devEntries.length ? devEntries.map(([devId, info]) => {
+            const infoObj = typeof info === "object" && info !== null ? info : {};
+            const reg = latestDevicesData[devId] || {};
+            const devName = infoObj.device_name || reg.device_name || "Android Device";
+            const ip = infoObj.ip || reg.ip || "-";
+            const lastLogin = infoObj.last_login_ms || infoObj.updated_at || reg.last_login_ms || 0;
+            return `
+              <div class="device-chip">
+                <div>
+                  <strong style="font-size:11px;color:var(--text);">${devName}</strong>
+                  <div class="meta">ID: ${devId} • IP: ${ip} • Last: ${formatTimeSafe(lastLogin)}</div>
+                </div>
+                <div class="row-actions" style="margin-top:0;">
+                  <button type="button" class="btn btn-sm btn-outline" onclick="removeDeviceFromKey('${k}','${devId}')">Remove</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="blockDeviceFromKey('${devId}','${k}')">Block</button>
+                </div>
+              </div>
+            `;
+          }).join("") : `<div class="meta">এই key-এ এখনো কোনো device লগইন করেনি।</div>`}
+        </div>
+      ` : "";
+
+      return `
+        <div class="list-item">
+          <div class="list-top">
+            <strong style="color:var(--secondary);">${k}</strong>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <span class="badge badge-info">Devices: ${devCount}/${v.max_users || "∞"}</span>
+              <span class="badge ${active ? "badge-on" : "badge-off"}">${active ? "ACTIVE" : "DISABLED"}</span>
+            </div>
+          </div>
+          <div class="meta">Validity: ${unlim ? "UNLIMITED" : `${v.validity_days || 0}d ${v.duration_hours || 0}h ${v.duration_minutes || 0}m`} • Devices: ${devCount}</div>
+          <div class="row-actions">
+            <button class="btn btn-sm btn-outline" onclick="toggleKeyDetails('${k}')">${isOpen ? "Hide Details" : "Show Details"}</button>
+            <button class="btn btn-sm btn-outline" onclick="toggleKeyActive('${k}','${active}')">${active ? "Disable" : "Enable"}</button>
+            <button class="btn btn-sm btn-outline" onclick="resetKeyDevices('${k}')">Reset Devices</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteKey('${k}')">Delete</button>
+          </div>
+          ${detailsHtml}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function toggleForceSubGlobal() {
+    rootRef.child("force_subscribe").child("enabled").set(document.getElementById("forceSubEnabled").checked ? "true" : "false");
+  }
+
+  function saveForceSteps() {
+    const updates = { enabled: document.getElementById("forceSubEnabled").checked ? "true" : "false" };
+    for (let i = 1; i <= 5; i++) {
+      updates["step" + i] = {
+        enabled: document.getElementById("stepEn_" + i).checked ? "true" : "false",
+        title: document.getElementById("stepTitle_" + i).value.trim() || `JOIN FORCE JOIN • STEP ${i}`,
+        url: document.getElementById("stepUrl_" + i).value.trim() || "",
+        description: document.getElementById("stepDesc_" + i).value.trim() || "Tap SUBSCRIBE to open link, wait 3s, then tap VERIFY."
+      };
+    }
+    rootRef.child("force_subscribe").update(updates).then(() => showToast("✓ Steps 1–5 saved!"));
+  }
+
+  function addForceItem() {
+    const name = document.getElementById("subItemName").value.trim();
+    const url = document.getElementById("subItemUrl").value.trim();
+    if (!name || !url) return showToast("✕ Name & URL required");
+    rootRef.child("force_subscribe").child("items").push({ name, url, enabled: "true" }).then(() => {
+      document.getElementById("subItemName").value = "";
+      document.getElementById("subItemUrl").value = "";
+      showToast("✓ Item added!");
+    });
+  }
+
+  function deleteForceItem(id) {
+    rootRef.child("force_subscribe").child("items").child(id).remove();
+  }
+
+  function renderSubItems(itemsObj) {
+    const list = document.getElementById("subItemsList");
+    const entries = Object.entries(itemsObj);
+    if (!entries.length) { list.innerHTML = `<div class="meta">No dynamic items.</div>`; return; }
+    list.innerHTML = entries.map(([id, v]) => `
+      <div class="list-item">
+        <div class="list-top"><strong>${v.name || "Item"}</strong><button class="btn btn-sm btn-danger" onclick="deleteForceItem('${id}')">Delete</button></div>
+        <div class="meta">${v.url || ""}</div>
+      </div>
+    `).join("");
+  }
+
+  function manualBlockDevice() {
+    const key = document.getElementById("blockKeyInput").value.trim();
+    const reason = document.getElementById("blockReasonInput").value.trim() || "Manual Admin Block";
+    if (!key) return showToast("✕ Device ID / IP required");
+    rootRef.child("blocked_devices").child(key).set({
+      blocked: true,
+      device_id: key,
+      reason: reason,
+      blocked_at_ms: Date.now()
+    }).then(() => showToast("✓ Blocked: " + key));
+  }
+
+  function unblockDevice(key) {
+    rootRef.child("blocked_devices").child(key).remove().then(() => showToast("✓ Unblocked: " + key));
+  }
+
+  function renderBlocked(blockedObj) {
+    const list = document.getElementById("blockedList");
+    const entries = Object.entries(blockedObj);
+    document.getElementById("blockedCountBadge").textContent = entries.length;
+    if (!entries.length) { list.innerHTML = `<div class="meta">No blocked devices.</div>`; return; }
+    list.innerHTML = entries.map(([k, v]) => `
+      <div class="list-item">
+        <div class="list-top"><strong style="color:var(--danger);">${k}</strong><button class="btn btn-sm btn-outline" onclick="unblockDevice('${k}')">Unblock</button></div>
+        <div class="meta">Reason: ${(v && v.reason) || "Blocked"} • IP: ${(v && v.ip) || "-"}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderLogs(countsObj, devicesObj) {
+    const cList = document.getElementById("keyCountsList");
+    const dList = document.getElementById("devicesList");
+    const cEntries = Object.entries(countsObj);
+    document.getElementById("logCountBadge").textContent = cEntries.length;
+    cList.innerHTML = cEntries.length
+      ? cEntries.map(([k, v]) => `<div class="list-item"><div class="list-top"><strong>${v.key || k}</strong><span class="badge badge-on">${v.count || 0} logins</span></div><div class="meta">Device: ${v.last_device_name || "-"} • IP: ${v.last_ip || "-"}</div></div>`).join("")
+      : `<div class="meta">No logs yet.</div>`;
+    const dEntries = Object.entries(devicesObj);
+    dList.innerHTML = dEntries.length
+      ? dEntries.map(([id, v]) => `<div class="list-item"><div class="list-top"><strong>${v.device_name || id}</strong><span class="badge badge-on">${v.ip || "0.0.0.0"}</span></div><div class="meta">ID: ${id} • Key: ${v.last_key || "-"}</div></div>`).join("")
+      : `<div class="meta">No devices yet.</div>`;
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+</script>
+</body>
+</html>
