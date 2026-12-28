@@ -1368,6 +1368,13 @@
     showToast("✓ GitHub upload token cleared");
   }
 
+  function getGitHubRepositorySlug() {
+    const repo = String(githubRawConfig.repo || "").replace(/^\/+|\/+$/g, "");
+    const owner = String(githubRawConfig.owner || "").trim();
+    if (!repo) throw new Error("GitHub repository is not configured");
+    return repo.includes("/") ? repo : `${owner}/${repo}`;
+  }
+
   async function uploadFileToGitHubRaw(file) {
     if (file.size > 25 * 1024 * 1024) {
       throw new Error("File size must be 25 MB or less");
@@ -1381,11 +1388,14 @@
     const base64 = await fileToBase64(file);
     const storedName = makeSafeRawName(file.name);
     const repoPath = githubRawConfig.folder ? `${githubRawConfig.folder}/${storedName}` : storedName;
-    const apiUrl = `https://api.github.com/repos/${githubRawConfig.owner}/${githubRawConfig.repo}/contents/${repoPath}`;
+    const repoSlug = getGitHubRepositorySlug();
+    const encodedPath = repoPath.split("/").map(encodeURIComponent).join("/");
+    const apiUrl = `https://api.github.com/repos/${repoSlug}/contents/${encodedPath}`;
 
     const headers = {
       "Accept": "application/vnd.github+json",
       "Content-Type": "application/json",
+      "X-GitHub-Api-Version": "2022-11-28",
       "Authorization": `Bearer ${token}`
     };
 
@@ -1399,9 +1409,14 @@
       })
     });
 
-    const data = await res.json();
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      throw new Error(`GitHub returned an invalid response (${res.status})`);
+    }
     if (!res.ok) throw new Error(data.message || "GitHub upload failed");
-    return `https://raw.githubusercontent.com/${githubRawConfig.owner}/${githubRawConfig.repo}/${githubRawConfig.branch}/${repoPath}`;
+    return `https://raw.githubusercontent.com/${repoSlug}/${githubRawConfig.branch}/${repoPath}`;
   }
 
   function triggerHiddenSwitchUpload(target) {
