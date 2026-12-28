@@ -38,6 +38,43 @@
     `;
   }
 
+  const githubRawConfig = {
+    owner: "Andy23-dev",
+    repo: "ANLOW",
+    branch: "main",
+    folder: "raw"
+  };
+  let githubUploadToken = "";
+
+  function requestGitHubToken() {
+    return new Promise((resolve, reject) => {
+      const dialog = document.createElement("dialog");
+      dialog.innerHTML = `
+        <form method="dialog" style="padding:20px;background:#1c120f;color:#fff4d2;border:1px solid #e3a738;border-radius:12px;">
+          <label for="githubUploadTokenInput">GitHub fine-grained token (Contents: Read and write)</label>
+          <input id="githubUploadTokenInput" type="password" autocomplete="off" required
+            style="display:block;width:100%;margin:10px 0;padding:9px;">
+          <button value="cancel" formnovalidate>Cancel</button>
+          <button value="submit">Continue</button>
+        </form>`;
+      dialog.addEventListener("close", () => {
+        const token = dialog.returnValue === "submit"
+          ? dialog.querySelector("#githubUploadTokenInput").value.trim()
+          : "";
+        dialog.remove();
+        if (!token) {
+          reject(new Error("A GitHub token is required to upload files."));
+          return;
+        }
+        githubUploadToken = token;
+        resolve(token);
+      }, { once: true });
+      document.body.appendChild(dialog);
+      dialog.showModal();
+      dialog.querySelector("#githubUploadTokenInput").focus();
+    });
+  }
+
   // ===== DIRECT GITHUB RAW UPLOAD (SWITCH ON/OFF) =====
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
@@ -58,14 +95,13 @@
     const storedName = makeSafeRawName(file.name);
     const repoPath = githubRawConfig.folder ? `${githubRawConfig.folder}/${storedName}` : storedName;
     const apiUrl = `https://api.github.com/repos/${githubRawConfig.owner}/${githubRawConfig.repo}/contents/${repoPath}`;
+    const token = githubUploadToken || await requestGitHubToken();
 
     const headers = {
       "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
     };
-    if (githubRawConfig.token) {
-      headers["Authorization"] = `Bearer ${githubRawConfig.token}`;
-    }
 
     const res = await fetch(apiUrl, {
       method: "PUT",
@@ -78,7 +114,10 @@
     });
 
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "GitHub upload failed");
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) githubUploadToken = "";
+      throw new Error(data.message || "GitHub upload failed");
+    }
     return `https://raw.githubusercontent.com/${githubRawConfig.owner}/${githubRawConfig.repo}/${githubRawConfig.branch}/${repoPath}`;
   }
 
