@@ -868,6 +868,17 @@
       <div class="card-title">🗂️ Current Firebase Branding Preview</div>
       <div id="rawHistoryList"></div>
     </div>
+
+    <div class="card">
+      <div class="card-title">🔐 GitHub Upload Authorization</div>
+      <div class="form-group">
+        <label for="githubUploadToken">GitHub Personal Access Token (contents: write)</label>
+        <input type="password" id="githubUploadToken" autocomplete="off" placeholder="ghp_...">
+      </div>
+      <button type="button" class="btn btn-outline" onclick="saveGitHubUploadToken()">Save Token for This Session</button>
+      <button type="button" class="btn btn-danger" style="margin-top:8px;" onclick="clearGitHubUploadToken()">Clear Token</button>
+      <div class="meta" style="margin-top:8px;">Token stays in this browser tab and is never written to Firebase or the HTML source.</div>
+    </div>
   </div>
 
   <!-- TAB 5: FORCE SUBSCRIBE -->
@@ -975,10 +986,9 @@
 
   const githubRawConfig = {
     owner: "Andy23-dev",
-    repo: "Andy23-dev/ANLOW",
+    repo: "ANLOW",
     branch: "main",
-    folder: "raw",
-    token: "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"
+    folder: "raw"
   };
 
   const GAME_PATH_PRESETS = {
@@ -1340,7 +1350,34 @@
     return `${Date.now()}_${cleaned}`;
   }
 
+  function getGitHubUploadToken() {
+    return sessionStorage.getItem("anlow_github_upload_token") || "";
+  }
+
+  function saveGitHubUploadToken() {
+    const token = document.getElementById("githubUploadToken").value.trim();
+    if (!token) return showToast("✕ GitHub token required");
+    sessionStorage.setItem("anlow_github_upload_token", token);
+    document.getElementById("githubUploadToken").value = "";
+    showToast("✓ GitHub upload token saved for this session");
+  }
+
+  function clearGitHubUploadToken() {
+    sessionStorage.removeItem("anlow_github_upload_token");
+    document.getElementById("githubUploadToken").value = "";
+    showToast("✓ GitHub upload token cleared");
+  }
+
   async function uploadFileToGitHubRaw(file) {
+    if (file.size > 25 * 1024 * 1024) {
+      throw new Error("File size must be 25 MB or less");
+    }
+
+    const token = getGitHubUploadToken();
+    if (!token) {
+      throw new Error("GitHub token missing. Add it in Photo Upload tab.");
+    }
+
     const base64 = await fileToBase64(file);
     const storedName = makeSafeRawName(file.name);
     const repoPath = githubRawConfig.folder ? `${githubRawConfig.folder}/${storedName}` : storedName;
@@ -1348,11 +1385,9 @@
 
     const headers = {
       "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
     };
-    if (githubRawConfig.token) {
-      headers["Authorization"] = `Bearer ${githubRawConfig.token}`;
-    }
 
     const res = await fetch(apiUrl, {
       method: "PUT",
