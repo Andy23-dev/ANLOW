@@ -872,12 +872,12 @@
     <div class="card">
       <div class="card-title">🔐 GitHub Upload Authorization</div>
       <div class="form-group">
-        <label for="githubUploadToken">GitHub Personal Access Token (contents: write)</label>
+        <label for="githubUploadToken">GitHub Personal Access Token</label>
         <input type="password" id="githubUploadToken" autocomplete="off" placeholder="ghp_...">
       </div>
       <button type="button" class="btn btn-outline" onclick="saveGitHubUploadToken()">Save Token for This Session</button>
       <button type="button" class="btn btn-danger" style="margin-top:8px;" onclick="clearGitHubUploadToken()">Clear Token</button>
-      <div class="meta" style="margin-top:8px;">Token stays in this browser tab and is never written to Firebase or the HTML source.</div>
+      <div class="meta" style="margin-top:8px;">Classic token: grant <code>public_repo</code>. Fine-grained token: allow this repository and grant <code>Contents: Read and write</code>. Token stays in this browser tab and is never written to Firebase or the HTML source.</div>
     </div>
   </div>
 
@@ -1415,7 +1415,12 @@
     } catch {
       throw new Error(`GitHub returned an invalid response (${res.status})`);
     }
-    if (!res.ok) throw new Error(data.message || "GitHub upload failed");
+    if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error("GitHub returned 404. Check the repository and branch, and confirm the token can access this repository (classic token: public_repo; fine-grained token: Contents read and write).");
+      }
+      throw new Error(data.message ? `GitHub upload failed (${res.status}): ${data.message}` : `GitHub upload failed (${res.status})`);
+    }
     return `https://raw.githubusercontent.com/${repoSlug}/${githubRawConfig.branch}/${repoPath}`;
   }
 
